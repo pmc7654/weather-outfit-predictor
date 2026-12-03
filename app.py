@@ -6,6 +6,22 @@ def load_model(path="model.joblib"):
     return joblib.load(path)
 
 
+def read_int(prompt):
+    while True:
+        try:
+            return int(input(prompt).strip())
+        except ValueError:
+            print("잘못입력했습니다. 정수로 다시 입력해 주세요.")
+
+
+def read_float(prompt):
+    while True:
+        try:
+            return float(input(prompt).strip())
+        except ValueError:
+            print("잘못입력했습니다. 숫자로 다시 입력해 주세요.")
+
+
 def predict_feels_like(bundle, month, temp_min, temp_max, wind_speed, humidity, rain_mm):
     model = bundle["model"]
     features = bundle["features"]
@@ -58,26 +74,26 @@ def main():
         menu = input("메뉴 선택: ").strip()
 
         if menu == "1":
-            month = int(input("월 (1~12): "))
-            temp_min = float(input("최저기온 (°C): "))
-            temp_max = float(input("최고기온 (°C): "))
-            wind_speed = float(input("평균 풍속 (m/s): "))
-            humidity = float(input("평균 상대습도 (%): "))
-            rain_mm = float(input("일강수량 (mm): "))
+            month = read_int("월 (1~12): ")
+            temp_min = read_float("최저기온 (°C): ")
+            temp_max = read_float("최고기온 (°C): ")
+            wind_speed = read_float("평균 풍속 (m/s): ")
+            humidity = read_float("평균 상대습도 (%): ")
+            rain_mm = read_float("일강수량 (mm): ")
             pred = predict_feels_like(
                 bundle, month, temp_min, temp_max, wind_speed, humidity, rain_mm
             )
             print(f"-> 예상 체감온도: {pred:.2f} °C")
 
         elif menu == "2":
-            feels_like = float(input("예상 체감온도 (°C): "))
-            hours_out = float(input("야외 활동 시간 (시간): "))
+            feels_like = read_float("예상 체감온도 (°C): ")
+            hours_out = read_float("야외 활동 시간 (시간): ")
             wind_exposure = input("바람 노출 정도 (약함/보통/강함): ").strip()
             score, layers = calculate_insulation(feels_like, hours_out, wind_exposure)
             print(f"-> 필요 보온 지수: {score}점 / 권장 레이어: {layers}겹")
 
         elif menu == "3":
-            feels_like = float(input("예상 체감온도 (°C): "))
+            feels_like = read_float("예상 체감온도 (°C): ")
             level, items = get_outfit_guide(feels_like)
             print(f"-> 두께 등급: {level}")
             print(f"-> 추천 옷차림: {items}")
@@ -91,4 +107,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
